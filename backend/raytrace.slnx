@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RayTrace.Api/RayTrace.Api.csproj" />
+    <Project Path="src/RayTrace.Application/RayTrace.Application.csproj" />
+    <Project Path="src/RayTrace.Domain/RayTrace.Domain.csproj" />
+    <Project Path="src/RayTrace.Infrastructure/RayTrace.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RayTrace.UnitTests/RayTrace.UnitTests.csproj" />
+  </Folder>
+</Solution>
