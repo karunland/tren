@@ -1,35 +1,27 @@
+using System.Text.Json;
+using RayTrace.Api.Data;
+using RayTrace.Api.Helper;
+using RayTrace.Api.Hubs;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
+builder.Services.AddSignalR();
+
+var jsonPath = Path.Combine(AppContext.BaseDirectory, "Data", "marmaray.json");
+var marmarayInfos = JsonSerializer.Deserialize<MarmarayInfos>(
+    File.ReadAllText(jsonPath),
+    new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
+    ?? throw new InvalidOperationException("marmaray.json yüklenemedi.");
+builder.Services.AddSingleton(marmarayInfos);
+builder.Services.AddSingleton(RailLine.FromMarmarayInfos(marmarayInfos));
+builder.Services.AddSingleton<ConsoleUi>();
 
 var app = builder.Build();
 
 app.MapOpenApi();
 
-app.UseHttpsRedirection();
-
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
-
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
+app.MapHub<GpsTelemetryHub>("/gps-telemetry");
+app.MapHub<FeatureTelemetryHub>("/feature-telemetry");
 
 app.Run();
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
