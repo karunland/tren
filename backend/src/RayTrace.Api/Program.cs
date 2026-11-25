@@ -9,10 +9,12 @@ builder.Services.AddOpenApi();
 builder.Services.AddSignalR();
 
 var jsonPath = Path.Combine(AppContext.BaseDirectory, "Data", "marmaray.json");
+
 var marmarayInfos = JsonSerializer.Deserialize<MarmarayInfos>(
     File.ReadAllText(jsonPath),
     new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
     ?? throw new InvalidOperationException("marmaray.json yüklenemedi.");
+
 builder.Services.AddSingleton(marmarayInfos);
 builder.Services.AddSingleton(RailLine.FromMarmarayInfos(marmarayInfos));
 builder.Services.AddSingleton<ConsoleUi>();
@@ -23,5 +25,6 @@ app.MapOpenApi();
 
 app.MapHub<GpsTelemetryHub>("/gps-telemetry");
 app.MapHub<FeatureTelemetryHub>("/feature-telemetry");
+app.MapHub<DashboardHub>("/hubs/dashboard");
 
 app.Run();
