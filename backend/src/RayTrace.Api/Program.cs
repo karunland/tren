@@ -19,6 +19,9 @@ builder.Services.AddSingleton(marmarayInfos);
 builder.Services.AddSingleton(RailLine.FromMarmarayInfos(marmarayInfos));
 builder.Services.AddSingleton<ConsoleUi>();
 
+var connectionString = builder.Configuration.GetConnectionString("Default")
+    ?? throw new InvalidOperationException("ConnectionStrings:Default tanımlı değil.");
+
 var app = builder.Build();
 
 app.MapOpenApi();
