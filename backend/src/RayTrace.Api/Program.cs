@@ -2,6 +2,8 @@ using System.Text.Json;
 using RayTrace.Api.Data;
 using RayTrace.Api.Helper;
 using RayTrace.Api.Hubs;
+using RayTrace.Api.Workers;
+using RayTrace.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,6 +23,8 @@ builder.Services.AddSingleton<ConsoleUi>();
 
 var connectionString = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException("ConnectionStrings:Default tanımlı değil.");
+builder.Services.AddInfrastructure(connectionString);
+builder.Services.AddHostedService<TelemetryBatchWriterWorker>();
 
 var app = builder.Build();
 

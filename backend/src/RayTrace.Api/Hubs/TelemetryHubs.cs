@@ -1,10 +1,16 @@
 using Microsoft.AspNetCore.SignalR;
 using RayTrace.Api.Helper;
 using RayTrace.Api.Models;
+using RayTrace.Application.Interfaces;
+using RayTrace.Domain.Entities;
 
 namespace RayTrace.Api.Hubs;
 
-public sealed class GpsTelemetryHub(RailLine railLine, ConsoleUi ui, IHubContext<DashboardHub> dashboard) : Hub
+public sealed class GpsTelemetryHub(
+    RailLine railLine,
+    ConsoleUi ui,
+    IHubContext<DashboardHub> dashboard,
+    ITelemetryQueue telemetryQueue) : Hub
 {
     public override Task OnConnectedAsync()
     {
@@ -20,9 +26,21 @@ public sealed class GpsTelemetryHub(RailLine railLine, ConsoleUi ui, IHubContext
 
         var payload = message.Payload;
         var match = railLine.Match(payload.Lat, payload.Lon, payload.Route);
-        var flags = string.Concat(
-            match.InTunnel ? " [TÜNEL]" : "",
-            match.IsOutlier ? " [OUTLIER]" : "");
+        var flags = $"{(match.InTunnel ? " [TÜNEL]" : "")} {(match.IsOutlier ? " [OUTLIER]" : "")}";
+
+        await telemetryQueue.EnqueueGpsAsync(new GpsRecord
+        {
+            RouterId = message.RouterId,
+            MsgId = message.MsgId,
+            Ts = DateTimeOffset.Parse(payload.Ts),
+            Lat = payload.Lat,
+            Lon = payload.Lon,
+            Route = payload.Route,
+            ChainageM = Math.Round(match.ChainageM, 2),
+            DistanceToTrackM = Math.Round(match.DistanceToTrackM, 2),
+            IsOutlier = match.IsOutlier,
+            InTunnel = match.InTunnel
+        });
 
         await dashboard.Clients.All.SendAsync("GpsUpdated", new
         {
@@ -42,7 +60,10 @@ public sealed class GpsTelemetryHub(RailLine railLine, ConsoleUi ui, IHubContext
     }
 }
 
-public sealed class FeatureTelemetryHub(ConsoleUi ui, IHubContext<DashboardHub> dashboard) : Hub
+public sealed class FeatureTelemetryHub(
+    ConsoleUi ui,
+    IHubContext<DashboardHub> dashboard,
+    ITelemetryQueue telemetryQueue) : Hub
 {
     public override Task OnConnectedAsync()
     {
@@ -56,9 +77,37 @@ public sealed class FeatureTelemetryHub(ConsoleUi ui, IHubContext<DashboardHub> 
         if (message?.Payload?.RailRecord is null)
             throw new HubException("gecersiz rail kaydi");
 
-        var r = message.Payload.RailRecord;
+        var payload = message.Payload;
+        var r = payload.RailRecord;
+
+        await telemetryQueue.EnqueueRailAsync(new RailTelemetryRecord
+        {
+            RouterId = message.RouterId,
+            UnitId = message.UnitId,
+            MsgId = message.MsgId,
+            CanId = payload.CanId,
+            Ts = DateTimeOffset.Parse(payload.Ts),
+            SessionId = r.SessionId,
+            Sequence = r.Sequence,
+            FirstSampleIndex = r.FirstSampleIndex,
+            RmsX = r.RmsX,
+            RmsY = r.RmsY,
+            RmsZ = r.RmsZ,
+            MaxMicroRmsX = r.MaxMicroRmsX,
+            MaxMicroRmsY = r.MaxMicroRmsY,
+            MaxMicroRmsZ = r.MaxMicroRmsZ,
+            PeakRawX = r.PeakRawX,
+            PeakRawY = r.PeakRawY,
+            PeakRawZ = r.PeakRawZ,
+            PeakOffsetX = r.PeakOffsetX,
+            PeakOffsetY = r.PeakOffsetY,
+            PeakOffsetZ = r.PeakOffsetZ,
+            SampleCount = r.SampleCount,
+            Flags = r.Flags
+        });
+
         ui.Event(
-            message.Payload.Ts,
+            payload.Ts,
             $"[ray verisi] #{message.MsgId} | sess={r.SessionId} seq={r.Sequence} | rms_z={r.RmsZ} peak_z={r.PeakRawZ}");
 
         await dashboard.Clients.All.SendAsync("TelemetryUpdated", new
