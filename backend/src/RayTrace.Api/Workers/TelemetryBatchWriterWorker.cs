@@ -23,52 +23,53 @@ public sealed class TelemetryBatchWriterWorker(
 
     private async Task ProcessChannelAsync<T>(
         ChannelReader<T> reader,
-        Func<List<T>, CancellationToken, Task> saveChunk,
-        CancellationToken ct)
+        Func<List<T>, Task> saveChunk,
+        CancellationToken stoppingToken)
     {
+        using var timer = new PeriodicTimer(FlushInterval);
         var buffer = new List<T>(ChunkSize);
 
-        while (!ct.IsCancellationRequested)
+        try
         {
-            try
+            while (await timer.WaitForNextTickAsync(stoppingToken))
             {
-                if (!await reader.WaitToReadAsync(ct))
-                    break;
-
-                using var timer = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                timer.CancelAfter(FlushInterval);
-
-                while (buffer.Count < ChunkSize)
+                try
                 {
-                    var item = await reader.ReadAsync(timer.Token);
-                    buffer.Add(item);
+                    while (buffer.Count < ChunkSize && reader.TryRead(out var item))
+                    {
+                        buffer.Add(item);
+                    }
+
+                    if (buffer.Count > 0)
+                    {
+                        await saveChunk(buffer);
+                        buffer.Clear();
+                    }
                 }
-
-                if (buffer.Count > 0)
+                catch (Exception ex)
                 {
-                    await saveChunk(buffer, ct);
+                    logger.LogError(ex, "Chunk DB yazma hatasi ({Type})", typeof(T).Name);
                     buffer.Clear();
                 }
             }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Chunk DB yazma hatasi ({Type})", typeof(T).Name);
-                buffer.Clear();
-            }
+        }
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        {
+            // Uygulama kapanıyor -> normal çıkış
         }
     }
 
-    private async Task SaveGpsChunkAsync(List<GpsRecord> chunk, CancellationToken ct)
+    private async Task SaveGpsChunkAsync(List<GpsRecord> chunk)
     {
         var unique = chunk.DistinctBy(x => (x.RouterId, x.MsgId)).ToList();
 
-        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        await using var db = await dbFactory.CreateDbContextAsync();
 
         var msgIds = unique.Select(x => x.MsgId).ToList();
         var existing = await db.GpsRecords
             .Where(x => msgIds.Contains(x.MsgId))
             .Select(x => new { x.RouterId, x.MsgId })
-            .ToListAsync(ct);
+            .ToListAsync();
 
         var existingSet = existing.Select(x => (x.RouterId, x.MsgId)).ToHashSet();
         var toInsert = unique.Where(x => !existingSet.Contains((x.RouterId, x.MsgId))).ToList();
@@ -76,20 +77,20 @@ public sealed class TelemetryBatchWriterWorker(
         if (toInsert.Count == 0) return;
 
         db.GpsRecords.AddRange(toInsert);
-        await db.SaveChangesAsync(ct);
+        await db.SaveChangesAsync();
     }
 
-    private async Task SaveRailChunkAsync(List<RailTelemetryRecord> chunk, CancellationToken ct)
+    private async Task SaveRailChunkAsync(List<RailTelemetryRecord> chunk)
     {
         var unique = chunk.DistinctBy(x => (x.RouterId, x.MsgId)).ToList();
 
-        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        await using var db = await dbFactory.CreateDbContextAsync();
 
         var msgIds = unique.Select(x => x.MsgId).ToList();
         var existing = await db.RailRecords
             .Where(x => msgIds.Contains(x.MsgId))
             .Select(x => new { x.RouterId, x.MsgId })
-            .ToListAsync(ct);
+            .ToListAsync();
 
         var existingSet = existing.Select(x => (x.RouterId, x.MsgId)).ToHashSet();
         var toInsert = unique.Where(x => !existingSet.Contains((x.RouterId, x.MsgId))).ToList();
@@ -97,6 +98,6 @@ public sealed class TelemetryBatchWriterWorker(
         if (toInsert.Count == 0) return;
 
         db.RailRecords.AddRange(toInsert);
-        await db.SaveChangesAsync(ct);
+        await db.SaveChangesAsync();
     }
 }
