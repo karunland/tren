@@ -7,14 +7,14 @@ namespace RayTrace.Infrastructure.Services;
 public sealed class TelemetryQueue : ITelemetryQueue
 {
     private readonly Channel<GpsRecord> _gpsChannel = Channel.CreateUnbounded<GpsRecord>();
-    private readonly Channel<RailTelemetryRecord> _railChannel = Channel.CreateUnbounded<RailTelemetryRecord>();
+    private readonly Channel<RailTelemetry> _railChannel = Channel.CreateUnbounded<RailTelemetry>();
 
     public ChannelReader<GpsRecord> GpsReader => _gpsChannel.Reader;
-    public ChannelReader<RailTelemetryRecord> RailReader => _railChannel.Reader;
+    public ChannelReader<RailTelemetry> RailReader => _railChannel.Reader;
 
     public ValueTask EnqueueGpsAsync(GpsRecord record, CancellationToken ct = default)
         => _gpsChannel.Writer.WriteAsync(record, ct);
 
-    public ValueTask EnqueueRailAsync(RailTelemetryRecord record, CancellationToken ct = default)
+    public ValueTask EnqueueRailAsync(RailTelemetry record, CancellationToken ct = default)
         => _railChannel.Writer.WriteAsync(record, ct);
 }

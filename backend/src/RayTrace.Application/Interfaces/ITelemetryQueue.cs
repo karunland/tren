@@ -5,5 +5,5 @@ namespace RayTrace.Application.Interfaces;
 public interface ITelemetryQueue
 {
     ValueTask EnqueueGpsAsync(GpsRecord record, CancellationToken ct = default);
-    ValueTask EnqueueRailAsync(RailTelemetryRecord record, CancellationToken ct = default);
+    ValueTask EnqueueRailAsync(RailTelemetry record, CancellationToken ct = default);
 }

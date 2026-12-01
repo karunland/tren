@@ -5,7 +5,4 @@ public sealed record TrainStatusDto(
     double ChainageM,
     double Lat,
     double Lon,
-    double SpeedKmh,
-    string Direction,
-    string Source,
-    double UncertaintyM);
+    string Route);
