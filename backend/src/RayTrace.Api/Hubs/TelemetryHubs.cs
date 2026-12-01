@@ -6,15 +6,18 @@ using RayTrace.Domain.Entities;
 
 namespace RayTrace.Api.Hubs;
 
-public sealed class GpsTelemetryHub(
+public sealed class GpsHub(
     RailLine railLine,
     ConsoleUi ui,
     IHubContext<DashboardHub> dashboard,
-    ITelemetryQueue telemetryQueue) : Hub
+    ITelemetryQueue telemetryQueue,
+    ITrainStateStore trainState,
+    ILogger<GpsHub> logger) : Hub
 {
     public override Task OnConnectedAsync()
     {
         var routerId = Context.GetHttpContext()?.Request.Query["routerId"].ToString();
+        logger.LogInformation("GPS bağlantısı açıldı: {RouterId} ({ConnectionId})", routerId, Context.ConnectionId);
         ui.Event(DateTime.UtcNow.ToString("HH:mm:ss"), $"gps baglandi {routerId}");
         return base.OnConnectedAsync();
     }
@@ -22,17 +25,29 @@ public sealed class GpsTelemetryHub(
     public async Task Ingest(GpsIngestMessage message)
     {
         if (message?.Payload is null)
+        {
+            logger.LogWarning("Geçersiz GPS verisi alındı ({ConnectionId})", Context.ConnectionId);
             throw new HubException("gecersiz gps verisi");
+        }
 
         var payload = message.Payload;
+        var ts = DateTimeOffset.Parse(payload.Ts);
         var match = railLine.Match(payload.Lat, payload.Lon, payload.Route);
         var flags = $"{(match.InTunnel ? " [TÜNEL]" : "")} {(match.IsOutlier ? " [OUTLIER]" : "")}";
+
+        trainState.UpdateFromGps(
+            ts,
+            match.ChainageM,
+            payload.Lat,
+            payload.Lon,
+            payload.Route,
+            match.IsOutlier);
 
         await telemetryQueue.EnqueueGpsAsync(new GpsRecord
         {
             RouterId = message.RouterId,
             MsgId = message.MsgId,
-            Ts = DateTimeOffset.Parse(payload.Ts),
+            Ts = ts,
             Lat = payload.Lat,
             Lon = payload.Lon,
             Route = payload.Route,
@@ -56,18 +71,20 @@ public sealed class GpsTelemetryHub(
         });
 
         ui.Status(
-            $"gps #{message.MsgId} | {payload.Ts} | {match.LocationText} | km={match.ChainageM / 1000.0:0.00} | sapma={match.DistanceToTrackM:0.0}m{flags} | {payload.Route}");
+            $"gps #{message.MsgId} | {payload.Ts} | {match.LocationText} | km={match.ChainageM / 1000.0:0.00}| {payload.Route}");
     }
 }
 
-public sealed class FeatureTelemetryHub(
+public sealed class TelemetryHub(
     ConsoleUi ui,
     IHubContext<DashboardHub> dashboard,
-    ITelemetryQueue telemetryQueue) : Hub
+    ITelemetryQueue telemetryQueue,
+    ILogger<TelemetryHub> logger) : Hub
 {
     public override Task OnConnectedAsync()
     {
         var routerId = Context.GetHttpContext()?.Request.Query["routerId"].ToString();
+        logger.LogInformation("Rail telemetri bağlantısı açıldı: {RouterId} ({ConnectionId})", routerId, Context.ConnectionId);
         ui.Event(DateTime.UtcNow.AddHours(3).ToString("HH:mm:ss"), $"rail baglandi {routerId}");
         return base.OnConnectedAsync();
     }
@@ -75,12 +92,15 @@ public sealed class FeatureTelemetryHub(
     public async Task Ingest(FeatureIngestMessage message)
     {
         if (message?.Payload?.RailRecord is null)
+        {
+            logger.LogWarning("Geçersiz rail kaydı alındı ({ConnectionId})", Context.ConnectionId);
             throw new HubException("gecersiz rail kaydi");
+        }
 
         var payload = message.Payload;
         var r = payload.RailRecord;
 
-        await telemetryQueue.EnqueueRailAsync(new RailTelemetryRecord
+        await telemetryQueue.EnqueueRailAsync(new RailTelemetry
         {
             RouterId = message.RouterId,
             UnitId = message.UnitId,
@@ -106,9 +126,9 @@ public sealed class FeatureTelemetryHub(
             Flags = r.Flags
         });
 
-        ui.Event(
-            payload.Ts,
-            $"[ray verisi] #{message.MsgId} | sess={r.SessionId} seq={r.Sequence} | rms_z={r.RmsZ} peak_z={r.PeakRawZ}");
+        // ui.Event(
+        //     payload.Ts,
+        //     $"[ray verisi] #{message.MsgId} | sess={r.SessionId} seq={r.Sequence} | rms_z={r.RmsZ} peak_z={r.PeakRawZ}");
 
         await dashboard.Clients.All.SendAsync("TelemetryUpdated", new
         {
