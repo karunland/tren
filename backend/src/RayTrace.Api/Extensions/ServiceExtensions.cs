@@ -7,6 +7,7 @@ using RayTrace.Api.Workers;
 using RayTrace.Application;
 using RayTrace.Application.Features.Train;
 using RayTrace.Infrastructure;
+using RayTrace.Infrastructure.Persistence;
 
 namespace RayTrace.Api.Extensions;
 
@@ -69,5 +70,12 @@ public static class ServiceExtensions
         app.MapHub<DashboardHub>("/hubs/dashboard");
 
         return app;
+    }
+
+    public static async Task MigrateAndSeedAsync(this WebApplication app)
+    {
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<RayTraceDbContext>();
+        await AuthSeeder.SeedAsync(db);
     }
 }

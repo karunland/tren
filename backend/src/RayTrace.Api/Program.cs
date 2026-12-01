@@ -14,17 +14,12 @@ builder.Host.UseSerilog();
 
 var app = builder.Build();
 
+await app.MigrateAndSeedAsync();
+
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseSwaggerWithUi();
 app.MapApiEndpoints();
 
-try
-{
-    app.Run();
-}
-finally
-{
-    Log.CloseAndFlush();
-}
+app.Run();
