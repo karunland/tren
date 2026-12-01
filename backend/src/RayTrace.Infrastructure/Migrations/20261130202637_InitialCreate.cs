@@ -7,13 +7,13 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace RayTrace.Infrastructure.Migrations;
 
 /// <inheritdoc />
-public partial class _20261125150340_InitialCreate : Migration
+public partial class _20261130202637_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
     {
         migrationBuilder.CreateTable(
-            name: "gps_records",
+            name: "GpsRecords",
             columns: table => new
             {
                 Id = table.Column<long>(type: "bigint", nullable: false)
@@ -31,11 +31,11 @@ public partial class _20261125150340_InitialCreate : Migration
             },
             constraints: table =>
             {
-                table.PrimaryKey("PK_gps_records", x => x.Id);
+                table.PrimaryKey("PK_GpsRecords", x => x.Id);
             });
 
         migrationBuilder.CreateTable(
-            name: "rail_records",
+            name: "RailRecords",
             columns: table => new
             {
                 Id = table.Column<long>(type: "bigint", nullable: false)
@@ -65,39 +65,37 @@ public partial class _20261125150340_InitialCreate : Migration
             },
             constraints: table =>
             {
-                table.PrimaryKey("PK_rail_records", x => x.Id);
+                table.PrimaryKey("PK_RailRecords", x => x.Id);
             });
 
-        migrationBuilder.CreateIndex(
-            name: "IX_gps_records_RouterId_MsgId",
-            table: "gps_records",
-            columns: new[] { "RouterId", "MsgId" },
-            unique: true);
-
-        migrationBuilder.CreateIndex(
-            name: "IX_gps_records_Ts",
-            table: "gps_records",
-            column: "Ts");
-
-        migrationBuilder.CreateIndex(
-            name: "IX_rail_records_RouterId_MsgId",
-            table: "rail_records",
-            columns: new[] { "RouterId", "MsgId" },
-            unique: true);
-
-        migrationBuilder.CreateIndex(
-            name: "IX_rail_records_Ts",
-            table: "rail_records",
-            column: "Ts");
+        migrationBuilder.CreateTable(
+            name: "Users",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "integer", nullable: false)
+                    .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                Username = table.Column<string>(type: "text", nullable: false),
+                PasswordHash = table.Column<string>(type: "text", nullable: false),
+                Role = table.Column<string>(type: "text", nullable: false),
+                IsActive = table.Column<bool>(type: "boolean", nullable: false),
+                CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_Users", x => x.Id);
+            });
     }
 
     /// <inheritdoc />
     protected override void Down(MigrationBuilder migrationBuilder)
     {
         migrationBuilder.DropTable(
-            name: "gps_records");
+            name: "GpsRecords");
 
         migrationBuilder.DropTable(
-            name: "rail_records");
+            name: "RailRecords");
+
+        migrationBuilder.DropTable(
+            name: "Users");
     }
 }

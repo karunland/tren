@@ -2,6 +2,7 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using RayTrace.Infrastructure.Persistence;
@@ -10,15 +11,12 @@ using RayTrace.Infrastructure.Persistence;
 
 namespace RayTrace.Infrastructure.Migrations;
 
-[DbContext(typeof(AppDbContext))]
-partial class AppDbContextModelSnapshot : ModelSnapshot
+[DbContext(typeof(RayTraceDbContext))]
+[Migration("20261130202637_InitialCreate")]
+partial class _20261130202637_InitialCreate
 {
-    // If you encounter a merge conflict in the line below, it means you need to
-    // discard one of the migration branches and recreate its migrations on top of
-    // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261125150340_InitialCreate";
-
-    protected override void BuildModel(ModelBuilder modelBuilder)
+    /// <inheritdoc />
+    protected override void BuildTargetModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
@@ -69,15 +67,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("Ts");
-
-                b.HasIndex("RouterId", "MsgId")
-                    .IsUnique();
-
-                b.ToTable("gps_records");
+                b.ToTable("GpsRecords");
             });
 
-        modelBuilder.Entity("RayTrace.Domain.Entities.RailTelemetryRecord", b =>
+        modelBuilder.Entity("RayTrace.Domain.Entities.RailTelemetry", b =>
             {
                 var id = b.Property<long>("Id")
                     .ValueGeneratedOnAdd()
@@ -155,12 +148,38 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("Ts");
+                b.ToTable("RailRecords");
+            });
 
-                b.HasIndex("RouterId", "MsgId")
-                    .IsUnique();
+        modelBuilder.Entity("RayTrace.Domain.Entities.User", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
 
-                b.ToTable("rail_records");
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("PasswordHash")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("Role")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("Username")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.HasKey("Id");
+
+                b.ToTable("Users");
             });
 #pragma warning restore 612, 618
     }

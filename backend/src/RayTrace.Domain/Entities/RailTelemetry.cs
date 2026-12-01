@@ -1,6 +1,6 @@
 namespace RayTrace.Domain.Entities;
 
-public sealed class RailTelemetryRecord
+public sealed class RailTelemetry
 {
     public long Id { get; set; }
     public string RouterId { get; set; } = "";
