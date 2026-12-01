@@ -8,7 +8,7 @@ namespace RayTrace.Api.Workers;
 
 public sealed class TelemetryBatchWriterWorker(
     TelemetryQueue queue,
-    IDbContextFactory<AppDbContext> dbFactory,
+    IServiceScopeFactory scopeFactory,
     ILogger<TelemetryBatchWriterWorker> logger) : BackgroundService
 {
     private const int ChunkSize = 50;
@@ -61,12 +61,13 @@ public sealed class TelemetryBatchWriterWorker(
 
     private async Task SaveGpsChunkAsync(List<GpsRecord> chunk)
     {
+        using var scope = scopeFactory.CreateScope();
+        var rayTraceDb = scope.ServiceProvider.GetRequiredService<RayTraceDbContext>();
+
         var unique = chunk.DistinctBy(x => (x.RouterId, x.MsgId)).ToList();
 
-        await using var db = await dbFactory.CreateDbContextAsync();
-
         var msgIds = unique.Select(x => x.MsgId).ToList();
-        var existing = await db.GpsRecords
+        var existing = await rayTraceDb.GpsRecords
             .Where(x => msgIds.Contains(x.MsgId))
             .Select(x => new { x.RouterId, x.MsgId })
             .ToListAsync();
@@ -76,18 +77,20 @@ public sealed class TelemetryBatchWriterWorker(
 
         if (toInsert.Count == 0) return;
 
-        db.GpsRecords.AddRange(toInsert);
-        await db.SaveChangesAsync();
+        rayTraceDb.GpsRecords.AddRange(toInsert);
+        await rayTraceDb.SaveChangesAsync();
     }
 
-    private async Task SaveRailChunkAsync(List<RailTelemetryRecord> chunk)
+    private async Task SaveRailChunkAsync(List<RailTelemetry> chunk)
     {
+        using var scope = scopeFactory.CreateScope();
+        var rayTraceDb = scope.ServiceProvider.GetRequiredService<RayTraceDbContext>();
+
         var unique = chunk.DistinctBy(x => (x.RouterId, x.MsgId)).ToList();
 
-        await using var db = await dbFactory.CreateDbContextAsync();
 
         var msgIds = unique.Select(x => x.MsgId).ToList();
-        var existing = await db.RailRecords
+        var existing = await rayTraceDb.RailRecords
             .Where(x => msgIds.Contains(x.MsgId))
             .Select(x => new { x.RouterId, x.MsgId })
             .ToListAsync();
@@ -97,7 +100,7 @@ public sealed class TelemetryBatchWriterWorker(
 
         if (toInsert.Count == 0) return;
 
-        db.RailRecords.AddRange(toInsert);
-        await db.SaveChangesAsync();
+        rayTraceDb.RailRecords.AddRange(toInsert);
+        await rayTraceDb.SaveChangesAsync();
     }
 }

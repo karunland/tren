@@ -10,5 +10,5 @@ public sealed class GetTrainStatusQueryHandler(ITrainStateStore trainState)
     : IRequestHandler<GetTrainStatusQuery, TrainStatusDto?>
 {
     public Task<TrainStatusDto?> Handle(GetTrainStatusQuery request, CancellationToken ct)
-        => trainState.GetCurrentAsync(ct);
+        => Task.FromResult(trainState.GetCurrent());
 }
