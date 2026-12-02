@@ -22,6 +22,7 @@ public static class OpenTelemetryExtensions
 
         // 1. Serilog ile OTLP log export
         Log.Logger = new LoggerConfiguration()
+            .MinimumLevel.Override("Microsoft.EntityFrameworkCore", Serilog.Events.LogEventLevel.Warning) // simdilik
             .WriteTo.OpenTelemetry(options =>
             {
                 options.Endpoint = otlpEndpoint;
@@ -33,7 +34,7 @@ public static class OpenTelemetryExtensions
                     ["environment.name"] = environment.EnvironmentName
                 };
             })
-            .WriteTo.Console(new Serilog.Formatting.Json.JsonFormatter())
+            .WriteTo.Console()
             .CreateLogger();
 
         services.AddLogging(logging =>
@@ -68,15 +69,7 @@ public static class OpenTelemetryExtensions
             .WithTracing(tracerProviderBuilder =>
                 tracerProviderBuilder
                     .AddSource(Instrumentor.ServiceName)
-                    .AddAspNetCoreInstrumentation(opts =>
-                    {
-                        opts.Filter = context =>
-                        {
-                            var ignore = new[] { "/swagger", "/metrics", "/hangfire" };
-                            return !ignore.Any(s => context.Request.Path.ToString().Contains(s, StringComparison.OrdinalIgnoreCase));
-                        };
-                        opts.RecordException = true;
-                    })
+                    .AddAspNetCoreInstrumentation()
                     .AddHttpClientInstrumentation()
                     .AddOtlpExporter(otlpOptions =>
                     {
