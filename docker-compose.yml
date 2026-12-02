@@ -43,5 +43,15 @@ services:
     ports:
       - "5173:80"
 
+  simulator:
+    build:
+      context: ./simulator
+      dockerfile: Dockerfile
+    container_name: raytrace-simulator
+    depends_on:
+      - backend
+    command: ["http://backend:5080", "--hiz", "10"]
+    restart: unless-stopped
+
 volumes:
   pgdata:
