@@ -16,7 +16,7 @@ partial class RayTraceDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261130202637_InitialCreate";
+    public override string LastMigrationId => "20261206154436_addDefect";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -26,6 +26,79 @@ partial class RayTraceDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+        modelBuilder.Entity("RayTrace.Domain.Entities.Defect", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<double>("ChainageM")
+                    .HasColumnType("double precision");
+
+                b.Property<double>("Confidence")
+                    .HasColumnType("double precision");
+
+                b.Property<DateTimeOffset>("FirstSeenUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset>("LastSeenUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<double>("Lat")
+                    .HasColumnType("double precision");
+
+                b.Property<double>("Lon")
+                    .HasColumnType("double precision");
+
+                b.Property<int>("PassCount")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.ToTable("Defects");
+            });
+
+        modelBuilder.Entity("RayTrace.Domain.Entities.DefectMeasurement", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<double>("ChainageM")
+                    .HasColumnType("double precision");
+
+                b.Property<int>("DefectId")
+                    .HasColumnType("integer");
+
+                b.Property<double>("MaxMicroRmsZ")
+                    .HasColumnType("double precision");
+
+                b.Property<int>("PeakRawZ")
+                    .HasColumnType("integer");
+
+                b.Property<double>("RmsZ")
+                    .HasColumnType("double precision");
+
+                b.Property<long>("Sequence")
+                    .HasColumnType("bigint");
+
+                b.Property<long>("SessionId")
+                    .HasColumnType("bigint");
+
+                b.Property<DateTimeOffset>("TimestampUtc")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("DefectId");
+
+                b.ToTable("DefectMeasurements");
+            });
 
         modelBuilder.Entity("RayTrace.Domain.Entities.GpsRecord", b =>
             {
@@ -182,6 +255,22 @@ partial class RayTraceDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("Users");
+            });
+
+        modelBuilder.Entity("RayTrace.Domain.Entities.DefectMeasurement", b =>
+            {
+                b.HasOne("RayTrace.Domain.Entities.Defect", "Defect")
+                    .WithMany("Measurements")
+                    .HasForeignKey("DefectId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Defect");
+            });
+
+        modelBuilder.Entity("RayTrace.Domain.Entities.Defect", b =>
+            {
+                b.Navigation("Measurements");
             });
 #pragma warning restore 612, 618
     }

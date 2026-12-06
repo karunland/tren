@@ -8,4 +8,6 @@ public class RayTraceDbContext(DbContextOptions<RayTraceDbContext> options) : Db
     public DbSet<GpsRecord> GpsRecords => Set<GpsRecord>();
     public DbSet<RailTelemetry> RailRecords => Set<RailTelemetry>();
     public DbSet<User> Users => Set<User>();
+    public DbSet<Defect> Defects => Set<Defect>();
+    public DbSet<DefectMeasurement> DefectMeasurements => Set<DefectMeasurement>();
 }

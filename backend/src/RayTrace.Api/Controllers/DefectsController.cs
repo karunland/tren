@@ -18,13 +18,11 @@ public class DefectsController(
     }
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> GetById(string id, CancellationToken ct)
+    public async Task<IActionResult> GetById(int id, CancellationToken ct)
     {
         var defect = await sender.Send(new GetDefectByIdQuery(id), ct);
         if (defect is null)
-        {
             return NotFound();
-        }
 
         return Ok(defect);
     }
