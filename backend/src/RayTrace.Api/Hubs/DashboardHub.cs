@@ -1,22 +1,20 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
-using RayTrace.Api.Helper;
 
 namespace RayTrace.Api.Hubs;
 
 [Authorize]
-public class DashboardHub(
-    ConsoleUi ui) : Hub
+public class DashboardHub(ILogger<DashboardHub> logger) : Hub
 {
     public override Task OnConnectedAsync()
     {
-        ui.Event(DateTime.UtcNow.AddHours(3).ToString("HH:mm:ss"), $"frontend connected connectionId: {Context.ConnectionId}");
+        logger.LogInformation("Frontend connected: {ConnectionId}", Context.ConnectionId);
         return base.OnConnectedAsync();
     }
 
     public override Task OnDisconnectedAsync(Exception? exception)
     {
-        ui.Event(DateTime.UtcNow.AddHours(3).ToString("HH:mm:ss"), $"frontend disconnected connectionId: {Context.ConnectionId}");
+        logger.LogInformation("Frontend disconnected: {ConnectionId}", Context.ConnectionId);
         return base.OnDisconnectedAsync(exception);
     }
 }

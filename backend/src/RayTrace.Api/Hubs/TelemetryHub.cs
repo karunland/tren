@@ -10,7 +10,6 @@ namespace RayTrace.Api.Hubs;
 
 public class TelemetryHub(
     RailLine railLine,
-    ConsoleUi ui,
     IHubContext<DashboardHub> dashboard,
     ITelemetryQueue telemetryQueue,
     ITrainStateStore trainState,
@@ -24,7 +23,6 @@ public class TelemetryHub(
     {
         var routerId = Context.GetHttpContext()?.Request.Query["routerId"].ToString();
         logger.LogInformation("Rail telemetri bağlantısı açıldı: {RouterId} ({ConnectionId})", routerId, Context.ConnectionId);
-        ui.Event(DateTime.UtcNow.AddHours(3).ToString("HH:mm:ss"), $"rail baglandi {routerId}");
         return base.OnConnectedAsync();
     }
 

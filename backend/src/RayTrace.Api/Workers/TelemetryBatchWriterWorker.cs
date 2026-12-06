@@ -58,7 +58,7 @@ public class TelemetryBatchWriterWorker(
         }
     }
 
-    private async Task SaveGpsChunkAsync(List<GpsRecord> chunk)
+    private async Task SaveGpsChunkAsync(List<GpsRecords> chunk)
     {
         using var scope = scopeFactory.CreateScope();
         var rayTraceDb = scope.ServiceProvider.GetRequiredService<RayTraceDbContext>();

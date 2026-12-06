@@ -19,7 +19,6 @@ public class GpsHub(
     {
         var routerId = Context.GetHttpContext()?.Request.Query["routerId"].ToString();
         logger.LogInformation("GPS bağlantısı açıldı: {RouterId} ({ConnectionId})", routerId, Context.ConnectionId);
-        ui.Event(DateTime.UtcNow.ToString("HH:mm:ss"), $"gps baglandi {routerId}");
         return base.OnConnectedAsync();
     }
 
@@ -44,7 +43,7 @@ public class GpsHub(
             payload.Route,
             match.IsOutlier);
 
-        await telemetryQueue.EnqueueGpsAsync(new GpsRecord
+        await telemetryQueue.EnqueueGpsAsync(new GpsRecords
         {
             RouterId = message.RouterId,
             MsgId = message.MsgId,
@@ -70,8 +69,5 @@ public class GpsHub(
             match.InTunnel,
             match.IsOutlier
         });
-
-        ui.Status(
-            $"gps #{message.MsgId} | {payload.Ts} | {match.LocationText} | km={match.ChainageM / 1000.0:0.00}| {payload.Route}");
     }
 }

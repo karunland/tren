@@ -4,11 +4,11 @@ using RayTrace.Domain.Entities;
 
 namespace RayTrace.Application.Features.Gps;
 
-public record GetLatestGpsQuery(int Count = 50) : IRequest<List<GpsRecord>>;
+public record GetLatestGpsQuery(int Count = 50) : IRequest<List<GpsRecords>>;
 
 public class GetLatestGpsQueryHandler(ITelemetryReadRepository repository)
-    : IRequestHandler<GetLatestGpsQuery, List<GpsRecord>>
+    : IRequestHandler<GetLatestGpsQuery, List<GpsRecords>>
 {
-    public Task<List<GpsRecord>> Handle(GetLatestGpsQuery request, CancellationToken ct)
+    public Task<List<GpsRecords>> Handle(GetLatestGpsQuery request, CancellationToken ct)
         => repository.GetLatestGpsAsync(Math.Clamp(request.Count, 1, 500), ct);
 }

@@ -40,7 +40,6 @@ public static class ServiceExtensions
 
         services.AddSingleton(marmarayInfos);
         services.AddSingleton(RailLine.FromMarmarayInfos(marmarayInfos));
-        services.AddSingleton<ConsoleUi>();
 
         var connectionString = config.GetConnectionString("Default")
             ?? throw new InvalidOperationException("ConnectionStrings:Default tanımlı değil.");
