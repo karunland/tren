@@ -3,7 +3,7 @@ using RayTrace.Application.Interfaces;
 
 namespace RayTrace.Infrastructure.Repositories;
 
-public sealed class InMemoryDefectReadRepository : IDefectReadRepository
+public class InMemoryDefectReadRepository : IDefectReadRepository
 {
     public Task<List<DefectSummaryDto>> GetAllAsync(CancellationToken ct = default)
         => Task.FromResult(new List<DefectSummaryDto>());

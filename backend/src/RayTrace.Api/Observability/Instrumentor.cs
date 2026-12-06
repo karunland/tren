@@ -3,7 +3,7 @@ using System.Diagnostics.Metrics;
 
 namespace RayTrace.Api.Observability;
 
-public sealed class Instrumentor : IDisposable
+public class Instrumentor : IDisposable
 {
     public const string ServiceName = "RayTrace.Api";
 

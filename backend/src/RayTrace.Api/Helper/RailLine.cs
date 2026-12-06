@@ -4,14 +4,14 @@ namespace RayTrace.Api.Helper;
 
 public readonly record struct GeoPoint(double Lat, double Lon);
 
-public sealed record RailStation(string Name, double ChainageM);
+public record RailStation(string Name, double ChainageM);
 
-public sealed record TunnelSection(double FromM, double ToM)
+public record TunnelSection(double FromM, double ToM)
 {
     public bool Contains(double chainageM) => chainageM >= FromM && chainageM <= ToM;
 }
 
-public sealed record TrackMatchResult(
+public record TrackMatchResult(
     double ChainageM,
     double DistanceToTrackM,
     bool IsOutlier,
@@ -27,7 +27,7 @@ public sealed record TrackMatchResult(
         : $"{FromStation} -> {ToStation} (%{ProgressPercent:0})";
 }
 
-public sealed class RailLine
+public class RailLine
 {
     private const double EarthRadiusM = 6371008.8;
 

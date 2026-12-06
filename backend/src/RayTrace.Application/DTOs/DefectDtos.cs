@@ -1,6 +1,6 @@
 namespace RayTrace.Application.DTOs;
 
-public sealed record DefectSummaryDto(
+public record DefectSummaryDto(
     string Id,
     double ChainageM,
     double Lat,
@@ -10,7 +10,7 @@ public sealed record DefectSummaryDto(
     DateTimeOffset FirstSeenUtc,
     DateTimeOffset LastSeenUtc);
 
-public sealed record DefectMeasurementDto(
+public record DefectMeasurementDto(
     DateTimeOffset TimestampUtc,
     double ChainageM,
     double RmsZ,
@@ -19,7 +19,7 @@ public sealed record DefectMeasurementDto(
     long SessionId,
     long Sequence);
 
-public sealed record DefectDetailDto(
+public record DefectDetailDto(
     string Id,
     double ChainageM,
     double Lat,

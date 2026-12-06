@@ -4,7 +4,7 @@ using RayTrace.Domain.Entities;
 
 namespace RayTrace.Infrastructure.Services;
 
-public sealed class TelemetryQueue : ITelemetryQueue
+public class TelemetryQueue : ITelemetryQueue
 {
     private readonly Channel<GpsRecord> _gpsChannel = Channel.CreateUnbounded<GpsRecord>();
     private readonly Channel<RailTelemetry> _railChannel = Channel.CreateUnbounded<RailTelemetry>();

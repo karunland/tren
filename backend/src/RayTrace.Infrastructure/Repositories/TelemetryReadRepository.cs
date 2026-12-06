@@ -5,7 +5,7 @@ using RayTrace.Infrastructure.Persistence;
 
 namespace RayTrace.Infrastructure.Repositories;
 
-public sealed class TelemetryReadRepository(RayTraceDbContext db)
+public class TelemetryReadRepository(RayTraceDbContext db)
     : ITelemetryReadRepository
 {
     public Task<List<GpsRecord>> GetLatestGpsAsync(int count, CancellationToken ct)

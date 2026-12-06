@@ -6,7 +6,7 @@ using RayTrace.Infrastructure.Services;
 
 namespace RayTrace.Api.Workers;
 
-public sealed class TelemetryBatchWriterWorker(
+public class TelemetryBatchWriterWorker(
     TelemetryQueue queue,
     IServiceScopeFactory scopeFactory,
     ILogger<TelemetryBatchWriterWorker> logger) : BackgroundService

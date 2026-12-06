@@ -6,7 +6,7 @@ using RayTrace.Domain.Entities;
 
 namespace RayTrace.Api.Hubs;
 
-public sealed class GpsHub(
+public class GpsHub(
     RailLine railLine,
     ConsoleUi ui,
     IHubContext<DashboardHub> dashboard,
@@ -75,7 +75,7 @@ public sealed class GpsHub(
     }
 }
 
-public sealed class TelemetryHub(
+public class TelemetryHub(
     ConsoleUi ui,
     IHubContext<DashboardHub> dashboard,
     ITelemetryQueue telemetryQueue,

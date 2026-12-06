@@ -3,24 +3,24 @@ using System.Text.Json.Serialization;
 namespace RayTrace.Api.Models;
 
 
-public sealed record GpsIngestMessage(
+public record GpsIngestMessage(
     [property: JsonPropertyName("routerId")] string RouterId,
     [property: JsonPropertyName("msgId")] long MsgId,
     [property: JsonPropertyName("payload")] GpsPayload Payload);
 
-public sealed record GpsPayload(
+public record GpsPayload(
     [property: JsonPropertyName("ts")] string Ts,
     [property: JsonPropertyName("lat")] double Lat,
     [property: JsonPropertyName("lon")] double Lon,
     [property: JsonPropertyName("route")] string Route);
 
-public sealed record FeatureIngestMessage(
+public record FeatureIngestMessage(
     [property: JsonPropertyName("routerId")] string RouterId,
     [property: JsonPropertyName("unitId")] string UnitId,
     [property: JsonPropertyName("msgId")] long MsgId,
     [property: JsonPropertyName("payload")] RailRecordPayload Payload);
 
-public sealed record RailRecordPayload(
+public record RailRecordPayload(
     [property: JsonPropertyName("uuid")] string Uuid,
     [property: JsonPropertyName("mid")] long Mid,
     [property: JsonPropertyName("can_id")] int CanId,
@@ -29,7 +29,7 @@ public sealed record RailRecordPayload(
     [property: JsonPropertyName("record_type")] string RecordType,
     [property: JsonPropertyName("rail_record")] RailRecord RailRecord);
 
-public sealed record RailRecord
+public record RailRecord
 {
     [JsonPropertyName("session_id")] public long SessionId { get; init; }
     [JsonPropertyName("sequence")] public long Sequence { get; init; }

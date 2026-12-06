@@ -9,7 +9,7 @@ namespace RayTrace.Api.Controllers;
 [ApiController]
 [Route("api")]
 [Authorize(Roles = "Admin")]
-public sealed class TelemetryController(
+public class TelemetryController(
     ISender sender) : ControllerBase
 {
     [HttpGet("gps/latest")]

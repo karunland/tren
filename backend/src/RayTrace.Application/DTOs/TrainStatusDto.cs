@@ -1,6 +1,6 @@
 namespace RayTrace.Application.DTOs;
 
-public sealed record TrainStatusDto(
+public record TrainStatusDto(
     DateTimeOffset TimestampUtc,
     double ChainageM,
     double Lat,

@@ -8,7 +8,7 @@ namespace RayTrace.Api.Controllers;
 [ApiController]
 [Route("api/defects")]
 [Authorize(Roles = "Admin")]
-public sealed class DefectsController(
+public class DefectsController(
     ISender sender) : ControllerBase
 {
     [HttpGet]

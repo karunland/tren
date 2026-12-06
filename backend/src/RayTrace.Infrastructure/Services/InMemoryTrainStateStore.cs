@@ -3,7 +3,7 @@ using RayTrace.Application.Interfaces;
 
 namespace RayTrace.Infrastructure.Services;
 
-public sealed class InMemoryTrainStateStore : ITrainStateStore
+public class InMemoryTrainStateStore : ITrainStateStore
 {
     private TrainStatusDto? _current;
 

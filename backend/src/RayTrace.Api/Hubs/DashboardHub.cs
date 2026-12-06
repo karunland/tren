@@ -5,7 +5,7 @@ using RayTrace.Api.Helper;
 namespace RayTrace.Api.Hubs;
 
 [Authorize]
-public sealed class DashboardHub(
+public class DashboardHub(
     ConsoleUi ui) : Hub
 {
     public override Task OnConnectedAsync()

@@ -10,11 +10,11 @@ using RayTrace.Infrastructure.Persistence;
 
 namespace RayTrace.Api.Controllers;
 
-public sealed record LoginRequest(string Username, string Password);
+public record LoginRequest(string Username, string Password);
 
 [ApiController]
 [Route("api/auth")]
-public sealed class AuthController(
+public class AuthController(
     RayTraceDbContext rayTraceDb,
     IConfiguration config,
     ILogger<AuthController> logger) : ControllerBase

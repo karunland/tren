@@ -1,6 +1,6 @@
 namespace RayTrace.Domain.Entities;
 
-public sealed class GpsRecord
+public class GpsRecord
 {
     public long Id { get; set; }
     public string RouterId { get; set; } = "";

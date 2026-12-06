@@ -1,6 +1,6 @@
 namespace RayTrace.Api.Helper;
 
-public sealed class ConsoleUi
+public class ConsoleUi
 {
     private readonly object _gate = new();
     private readonly bool _interactive = !Console.IsOutputRedirected;
