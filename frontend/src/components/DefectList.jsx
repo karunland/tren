@@ -8,7 +8,7 @@ function getDefectLevel(confidence) {
   return "Düşük";
 }
 
-export default function DefectList() {
+export default function DefectList({ selectedId, onSelect }) {
   const [defects, setDefects] = useState([]);
 
   useEffect(() => {
@@ -72,7 +72,15 @@ export default function DefectList() {
             </thead>
             <tbody className=" divide-neutral-800">
               {defects.map((d) => (
-                <tr key={d.id} className="hover:bg-neutral-900">
+                <tr
+                  key={d.id}
+                  onClick={() => onSelect?.(d)}
+                  className={`cursor-pointer ${
+                    selectedId === d.id
+                      ? "bg-neutral-800"
+                      : "hover:bg-neutral-900"
+                  }`}
+                >
                   <td>
                     #{d.id}
                   </td>

@@ -1,9 +1,12 @@
+import { useState } from "react";
 import TrainMap from "../components/TrainMap";
 import DefectList from "../components/DefectList";
+import DefectMap from "../components/DefectMap";
 import AdminPanel from "../components/AdminPanel";
 
 export default function Dashboard({ auth, onLogout }) {
   const isAdmin = auth.role === "Admin";
+  const [selectedDefect, setSelectedDefect] = useState(null);
 
   return (
     <div className="flex h-screen w-screen flex-col bg-white">
@@ -30,11 +33,14 @@ export default function Dashboard({ auth, onLogout }) {
           </section>
 
           <section className="overflow-hidden border-b border-neutral-800">
-            <DefectList />
+            <DefectList
+              selectedId={selectedDefect?.id}
+              onSelect={setSelectedDefect}
+            />
           </section>
 
-          <section className="flex items-center justify-center border-r border-gray-300 text-gray-400">
-            Panel 3
+          <section className="overflow-hidden border-r border-neutral-800">
+            <DefectMap defect={selectedDefect} />
           </section>
 
           <section className="overflow-hidden">
