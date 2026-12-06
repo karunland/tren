@@ -17,7 +17,7 @@ public static class InfraDependencyInjection
         services.AddSingleton<ITelemetryQueue>(sp => sp.GetRequiredService<TelemetryQueue>());
         services.AddSingleton<ITrainStateStore, InMemoryTrainStateStore>();
         services.AddScoped<ITelemetryReadRepository, TelemetryReadRepository>();
-        services.AddScoped<IDefectReadRepository, InMemoryDefectReadRepository>();
+        services.AddScoped<IDefectReadRepository, DefectReadRepository>();
 
         return services;
     }

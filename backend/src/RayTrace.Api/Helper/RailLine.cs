@@ -186,13 +186,6 @@ public class RailLine
 
     public bool InTunnel(double chainageM) => Tunnels.Any(t => t.Contains(chainageM));
 
-    public static GeoPoint Offset(GeoPoint p, double northM, double eastM)
-    {
-        double dLat = northM / EarthRadiusM * (180 / Math.PI);
-        double dLon = eastM / (EarthRadiusM * Math.Cos(p.Lat * Math.PI / 180)) * (180 / Math.PI);
-        return new GeoPoint(p.Lat + dLat, p.Lon + dLon);
-    }
-
     public static double Haversine(GeoPoint a, GeoPoint b)
     {
         double p1 = a.Lat * Math.PI / 180;

@@ -23,8 +23,6 @@ export default function AdminPanel() {
   }, [railLogs]);
 
   useEffect(() => {
-    let cancelled = false;
-
     const connection = new signalR.HubConnectionBuilder()
       .withUrl(`${API_URL}/hubs/dashboard`, {
         accessTokenFactory: () => getAccessToken() || "",
@@ -58,28 +56,23 @@ export default function AdminPanel() {
       ]);
     });
 
-    connection.onreconnecting(() => setStatus("Yeniden bağlanıyor..."));
-    connection.onreconnected(() => setStatus("Bağlı"));
-    connection.onclose(() => setStatus("Bağlantı kesildi"));
-
     connection
       .start()
       .then(() => {
-        if (!cancelled) setStatus("Bağlı");
+        console.log("connection secured");
       })
       .catch(() => {
-        if (!cancelled) setStatus("Bağlantı yok");
+        console.log("connection failed");
       });
 
     return () => {
-      cancelled = true;
       connection.stop();
     };
   }, []);
 
   return (
     <div className="grid h-full w-full grid-rows-2">
-      {/* Üst yarı: GPS Akışı */}
+      {/* Gps verileri */}
       <div className="flex min-h-0 flex-col border-b border-gray-300">
         <div className="min-h-0 flex-1 overflow-y-auto bg-gray-950 p-2 font-mono text-xs text-green-300">
           {gpsLogs.length === 0 ? (
@@ -95,7 +88,7 @@ export default function AdminPanel() {
         </div>
       </div>
 
-      {/* Alt yarı: Rail / Sensör Akışı */}
+      {/* Sensor Verileri */}
       <div className="flex min-h-0 flex-col">
 
         <div className="min-h-0 flex-1 overflow-y-auto bg-gray-950 p-2 font-mono text-xs text-sky-300">

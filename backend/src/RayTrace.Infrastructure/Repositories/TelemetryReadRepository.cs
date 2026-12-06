@@ -8,7 +8,7 @@ namespace RayTrace.Infrastructure.Repositories;
 public class TelemetryReadRepository(RayTraceDbContext db)
     : ITelemetryReadRepository
 {
-    public Task<List<GpsRecord>> GetLatestGpsAsync(int count, CancellationToken ct)
+    public Task<List<GpsRecords>> GetLatestGpsAsync(int count, CancellationToken ct)
     {
         return db.GpsRecords
             .AsNoTracking()

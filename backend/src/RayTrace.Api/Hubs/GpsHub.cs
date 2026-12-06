@@ -1,14 +1,15 @@
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.EntityFrameworkCore;
 using RayTrace.Api.Helper;
 using RayTrace.Api.Models;
 using RayTrace.Application.Interfaces;
 using RayTrace.Domain.Entities;
+using RayTrace.Infrastructure.Persistence;
 
 namespace RayTrace.Api.Hubs;
 
 public class GpsHub(
     RailLine railLine,
-    ConsoleUi ui,
     IHubContext<DashboardHub> dashboard,
     ITelemetryQueue telemetryQueue,
     ITrainStateStore trainState,
@@ -72,71 +73,5 @@ public class GpsHub(
 
         ui.Status(
             $"gps #{message.MsgId} | {payload.Ts} | {match.LocationText} | km={match.ChainageM / 1000.0:0.00}| {payload.Route}");
-    }
-}
-
-public class TelemetryHub(
-    ConsoleUi ui,
-    IHubContext<DashboardHub> dashboard,
-    ITelemetryQueue telemetryQueue,
-    ILogger<TelemetryHub> logger) : Hub
-{
-    public override Task OnConnectedAsync()
-    {
-        var routerId = Context.GetHttpContext()?.Request.Query["routerId"].ToString();
-        logger.LogInformation("Rail telemetri bağlantısı açıldı: {RouterId} ({ConnectionId})", routerId, Context.ConnectionId);
-        ui.Event(DateTime.UtcNow.AddHours(3).ToString("HH:mm:ss"), $"rail baglandi {routerId}");
-        return base.OnConnectedAsync();
-    }
-
-    public async Task Ingest(FeatureIngestMessage message)
-    {
-        if (message?.Payload?.RailRecord is null)
-        {
-            logger.LogWarning("Geçersiz rail kaydı alındı ({ConnectionId})", Context.ConnectionId);
-            throw new HubException("gecersiz rail kaydi");
-        }
-
-        var payload = message.Payload;
-        var r = payload.RailRecord;
-
-        await telemetryQueue.EnqueueRailAsync(new RailTelemetry
-        {
-            RouterId = message.RouterId,
-            UnitId = message.UnitId,
-            MsgId = message.MsgId,
-            CanId = payload.CanId,
-            Ts = DateTimeOffset.Parse(payload.Ts),
-            SessionId = r.SessionId,
-            Sequence = r.Sequence,
-            FirstSampleIndex = r.FirstSampleIndex,
-            RmsX = r.RmsX,
-            RmsY = r.RmsY,
-            RmsZ = r.RmsZ,
-            MaxMicroRmsX = r.MaxMicroRmsX,
-            MaxMicroRmsY = r.MaxMicroRmsY,
-            MaxMicroRmsZ = r.MaxMicroRmsZ,
-            PeakRawX = r.PeakRawX,
-            PeakRawY = r.PeakRawY,
-            PeakRawZ = r.PeakRawZ,
-            PeakOffsetX = r.PeakOffsetX,
-            PeakOffsetY = r.PeakOffsetY,
-            PeakOffsetZ = r.PeakOffsetZ,
-            SampleCount = r.SampleCount,
-            Flags = r.Flags
-        });
-
-        // ui.Event(
-        //     payload.Ts,
-        //     $"[ray verisi] #{message.MsgId} | sess={r.SessionId} seq={r.Sequence} | rms_z={r.RmsZ} peak_z={r.PeakRawZ}");
-
-        await dashboard.Clients.All.SendAsync("TelemetryUpdated", new
-        {
-            message.MsgId,
-            r.SessionId,
-            r.Sequence,
-            r.RmsZ,
-            r.PeakRawZ,
-        });
     }
 }
