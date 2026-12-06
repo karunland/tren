@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import L from "leaflet";
 import * as signalR from "@microsoft/signalr";
 import "leaflet/dist/leaflet.css";
@@ -8,10 +8,8 @@ const DEFAULT_CENTER = [40.59, 29.01];
 
 export default function TrainMap() {
   const mapContainerRef = useRef(null);
-  const [status, setStatus] = useState("baglaniyor");
 
   useEffect(() => {
-    let cancelled = false;
     let marker = null;
     let connection = null;
 
@@ -75,6 +73,18 @@ export default function TrainMap() {
       } catch {
       }
 
+      try {
+        const res = await apiFetch("/api/gps/latest?count=1");
+        if (res.ok) {
+          const data = await res.json();
+          const latest = Array.isArray(data) ? data[0] : data;
+          if (latest?.lat && latest?.lon) {
+            updateTrainPosition(latest.lat, latest.lon);
+          }
+        }
+      } catch {
+      }
+
       // SignalR ile canlı GPS güncellemelerini dinle
       connection = new signalR.HubConnectionBuilder()
         .withUrl(`${API_URL}/hubs/dashboard`, {
@@ -88,22 +98,16 @@ export default function TrainMap() {
         updateTrainPosition(data.lat, data.lon, data.locationText);
       });
 
-      connection.onreconnecting(() => setStatus("Yeniden bağlanıyor..."));
-      connection.onreconnected(() => setStatus("Bağlı"));
-      connection.onclose(() => setStatus("Bağlantı kesildi"));
-
       try {
         await connection.start();
-        if (!cancelled) setStatus("Bağlı");
       } catch {
-        if (!cancelled) setStatus("Backend bağlantısı yok");
+        // Backend kapalıysa sessizce devam et
       }
     }
 
     init();
 
     return () => {
-      cancelled = true;
       resizeObserver.disconnect();
       if (connection) {
         connection.stop();

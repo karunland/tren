@@ -1,4 +1,5 @@
 import TrainMap from "../components/TrainMap";
+import DefectList from "../components/DefectList";
 import AdminPanel from "../components/AdminPanel";
 
 export default function Dashboard({ auth, onLogout }) {
@@ -28,8 +29,8 @@ export default function Dashboard({ auth, onLogout }) {
             <TrainMap />
           </section>
 
-          <section className="flex items-center justify-center border-b border-gray-300 text-gray-400">
-            Panel 2
+          <section className="overflow-hidden border-b border-neutral-800">
+            <DefectList />
           </section>
 
           <section className="flex items-center justify-center border-r border-gray-300 text-gray-400">
