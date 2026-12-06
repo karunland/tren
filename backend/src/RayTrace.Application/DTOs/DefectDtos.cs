@@ -1,7 +1,7 @@
 namespace RayTrace.Application.DTOs;
 
 public record DefectSummaryDto(
-    string Id,
+    int Id,
     double ChainageM,
     double Lat,
     double Lon,
@@ -20,7 +20,7 @@ public record DefectMeasurementDto(
     long Sequence);
 
 public record DefectDetailDto(
-    string Id,
+    int Id,
     double ChainageM,
     double Lat,
     double Lon,

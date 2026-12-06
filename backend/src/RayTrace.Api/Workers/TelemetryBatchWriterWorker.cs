@@ -55,7 +55,6 @@ public class TelemetryBatchWriterWorker(
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
         {
-            // Uygulama kapanıyor -> normal çıkış
         }
     }
 
@@ -87,7 +86,6 @@ public class TelemetryBatchWriterWorker(
         var rayTraceDb = scope.ServiceProvider.GetRequiredService<RayTraceDbContext>();
 
         var unique = chunk.DistinctBy(x => (x.RouterId, x.MsgId)).ToList();
-
 
         var msgIds = unique.Select(x => x.MsgId).ToList();
         var existing = await rayTraceDb.RailRecords

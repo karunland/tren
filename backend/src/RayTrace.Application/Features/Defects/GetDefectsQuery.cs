@@ -13,7 +13,7 @@ public class GetDefectsQueryHandler(IDefectReadRepository repository)
         => repository.GetAllAsync(ct);
 }
 
-public record GetDefectByIdQuery(string Id) : IRequest<DefectDetailDto?>;
+public record GetDefectByIdQuery(int Id) : IRequest<DefectDetailDto?>;
 
 public class GetDefectByIdQueryHandler(IDefectReadRepository repository)
     : IRequestHandler<GetDefectByIdQuery, DefectDetailDto?>

@@ -22,7 +22,7 @@ public static class OpenTelemetryExtensions
 
         // 1. Serilog ile OTLP log export
         Log.Logger = new LoggerConfiguration()
-            .MinimumLevel.Override("Microsoft.EntityFrameworkCore", Serilog.Events.LogEventLevel.Warning) // simdilik
+            .MinimumLevel.Override("Microsoft.EntityFrameworkCore", Serilog.Events.LogEventLevel.Warning)
             .WriteTo.OpenTelemetry(options =>
             {
                 options.Endpoint = otlpEndpoint;
