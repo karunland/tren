@@ -1,6 +1,9 @@
 # RayTrace
 
 Bu projede Marmarayda çalışan bir trenden gelen GPS ve titreşim sensörü verilerini toplayan, saklayan, canlı takip eden ve titreşim verilerinden ray kusurlarını tespit edilmeye çalışılmıştır.
+
+Canlı Demo: https://haruntren.goktu.com/
+
 ## Teknolojiler
 
 - **.NET 11, ASP.NET Core Web API & SignalR**
