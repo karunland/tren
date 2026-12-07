@@ -1,22 +1,23 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using FluentValidation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using RayTrace.Application.DTOs;
 using RayTrace.Domain.Entities;
 using RayTrace.Infrastructure.Persistence;
 
 namespace RayTrace.Api.Controllers;
-
-public record LoginRequest(string Username, string Password);
 
 [ApiController]
 [Route("api/auth")]
 public class AuthController(
     RayTraceDbContext rayTraceDb,
     IConfiguration config,
+    IValidator<LoginRequest> validator,
     ILogger<AuthController> logger) : ControllerBase
 {
     private readonly PasswordHasher<User> _hasher = new();
@@ -24,6 +25,12 @@ public class AuthController(
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginRequest request, CancellationToken ct)
     {
+        var validation = await validator.ValidateAsync(request, ct);
+        if (!validation.IsValid)
+        {
+            var errors = validation.Errors.Select(e => e.ErrorMessage).ToList();
+            return BadRequest(new { message = errors[0], errors });
+        }
         var user = await rayTraceDb.Users.FirstOrDefaultAsync(
             x => x.Username == request.Username && x.IsActive, ct);
 

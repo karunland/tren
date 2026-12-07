@@ -13,5 +13,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "11.0.x"
+
+      - name: Run unit tests
+        run: dotnet test backend/tests/RayTrace.UnitTests/RayTrace.UnitTests.csproj
+
       - name: Build all Docker images
         run: docker compose build
