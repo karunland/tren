@@ -3,8 +3,8 @@ import * as signalR from "@microsoft/signalr";
 import { API_URL, apiFetch, getAccessToken } from "../api";
 
 function getDefectLevel(confidence) {
-  if (confidence >= 0.9) return "Yüksek";
-  if (confidence >= 0.6) return "Orta";
+  if (confidence >= 1.0) return "Yüksek";
+  if (confidence >= 0.66) return "Orta";
   return "Düşük";
 }
 
@@ -13,7 +13,7 @@ export default function DefectList({ selectedId, onSelect }) {
 
   useEffect(() => {
     async function loadDefects() {
-      const res = await apiFetch("/api/defects");
+      const res = await apiFetch("/api/defects/getAll");
       if (res.ok) {
         const data = await res.json();
         setDefects(data);
@@ -51,6 +51,9 @@ export default function DefectList({ selectedId, onSelect }) {
     <div className="flex h-full w-full flex-col bg-neutral-950 text-neutral-100">
       <div className="flex items-center justify-between border-b px-3 py-2">
         <span className="text-xs">{defects.length} kayıt</span>
+        <span className="text-xs text-neutral-400">
+          2. haritada görmek için aşağıdaki bir satıra tıklayınız
+        </span>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
@@ -75,11 +78,10 @@ export default function DefectList({ selectedId, onSelect }) {
                 <tr
                   key={d.id}
                   onClick={() => onSelect?.(d)}
-                  className={`cursor-pointer ${
-                    selectedId === d.id
-                      ? "bg-neutral-800"
-                      : "hover:bg-neutral-900"
-                  }`}
+                  className={`cursor-pointer ${selectedId === d.id
+                    ? "bg-neutral-800"
+                    : "hover:bg-neutral-900"
+                    }`}
                 >
                   <td>
                     #{d.id}

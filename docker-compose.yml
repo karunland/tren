@@ -8,8 +8,6 @@ services:
       POSTGRES_PASSWORD: admin
     ports:
       - "5432:5432"
-    volumes:
-      - pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U admin -d Raytrace"]
       interval: 5s
@@ -43,15 +41,12 @@ services:
     ports:
       - "5173:80"
 
-  simulator:
-    build:
-      context: ./simulator
-      dockerfile: Dockerfile
-    container_name: raytrace-simulator
-    depends_on:
-      - backend
-    command: ["http://backend:5080", "--hiz", "10"]
-    restart: unless-stopped
-
-volumes:
-  pgdata:
+  # simulator:
+  #   build:
+  #     context: ./simulator
+  #     dockerfile: Dockerfile
+  #   container_name: raytrace-simulator
+  #   depends_on:
+  #     - backend
+  #   command: ["http://backend:5080", "--hiz", "10"]
+  #   restart: unless-stopped

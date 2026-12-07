@@ -17,12 +17,12 @@ public class TelemetryHub(
     ILogger<TelemetryHub> logger) : Hub
 {
     private const double SensorOffsetM = 47.5;
-    private const double ClusterRadiusM = 80.0;
+    private const double ClusterRadiusM = 100.0;
 
     public override Task OnConnectedAsync()
     {
         var routerId = Context.GetHttpContext()?.Request.Query["routerId"].ToString();
-        logger.LogInformation("Rail telemetri bağlantısı açıldı: {RouterId} ({ConnectionId})", routerId, Context.ConnectionId);
+        logger.LogInformation("tren telemetri baglantisi acildi {RouterId} {ConnectionId}", routerId, Context.ConnectionId);
         return base.OnConnectedAsync();
     }
 
@@ -30,7 +30,7 @@ public class TelemetryHub(
     {
         if (message?.Payload?.RailRecord is null)
         {
-            logger.LogWarning("Geçersiz rail kaydı alındı ({ConnectionId})", Context.ConnectionId);
+            logger.LogWarning("gecersiz kayit alindi {ConnectionId}", Context.ConnectionId);
             throw new HubException("gecersiz rail kaydi");
         }
 
@@ -142,7 +142,7 @@ public class TelemetryHub(
         await db.SaveChangesAsync();
 
         logger.LogWarning(
-            "Ray kusuru kaydedildi: id={DefectId} km={Km:0.00} pass={PassCount} peakZ={PeakRawZ}",
+            "ray kusuru kaydedildi id={DefectId} km={Km:0.00} pass={PassCount} peakZ={PeakRawZ}",
             defect.Id, defect.ChainageM / 1000.0, defect.PassCount, r.PeakRawZ);
 
         await dashboard.Clients.All.SendAsync("DefectUpdated", new

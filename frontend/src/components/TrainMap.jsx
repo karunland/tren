@@ -74,7 +74,7 @@ export default function TrainMap() {
       }
 
       try {
-        const res = await apiFetch("/api/gps/latest?count=1");
+        const res = await apiFetch("/api/rail/gps?count=1");
         if (res.ok) {
           const data = await res.json();
           const latest = Array.isArray(data) ? data[0] : data;
@@ -101,7 +101,6 @@ export default function TrainMap() {
       try {
         await connection.start();
       } catch {
-        // Backend kapalıysa sessizce devam et
       }
     }
 

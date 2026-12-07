@@ -11,7 +11,7 @@ namespace RayTrace.Api.Controllers;
 public class DefectsController(
     ISender sender) : ControllerBase
 {
-    [HttpGet]
+    [HttpGet("getAll")]
     public async Task<IActionResult> GetAll(CancellationToken ct)
     {
         return Ok(await sender.Send(new GetDefectsQuery(), ct));

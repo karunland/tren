@@ -9,7 +9,6 @@ function getTime() {
 export default function AdminPanel() {
   const [gpsLogs, setGpsLogs] = useState([]);
   const [railLogs, setRailLogs] = useState([]);
-  const [status, setStatus] = useState("Bağlanıyor...");
 
   const gpsBottomRef = useRef(null);
   const railBottomRef = useRef(null);
