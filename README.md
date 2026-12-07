@@ -3,16 +3,16 @@
 Bu projede Marmarayda çalışan bir trenden gelen GPS ve titreşim sensörü verilerini toplayan, saklayan, canlı takip eden ve titreşim verilerinden ray kusurlarını tespit edilmeye çalışılmıştır.
 ## Teknolojiler
 
-- **.NET 11, ASP.NET Core Web API & SignalR:**
-- **PostgreSQL & EF Core (Npgsql):** 
-- **MediatR & FluentValidation:** 
-- **React, Vite, Leaflet & Tailwind CSS (JavaScript):**
-- **xUnit:**
-- **Serilog & OpenTelemetry:**
+- **.NET 11, ASP.NET Core Web API & SignalR**
+- **PostgreSQL & EF Core (Npgsql)** 
+- **MediatR & FluentValidation** 
+- **React, Vite, Leaflet & Tailwind CSS (JavaScript)**
+- **xUnit**
+- **Serilog & OpenTelemetry**
 
 ![Uygulama Ekran Görüntüsü](.github/SCR-20261207-hahe.jpeg)
 
-## Kurulum ve Çalıştırma
+## Çalıştırma
 
 ```bash
 docker-compose up --build
@@ -23,7 +23,7 @@ Servisler başladıktan sonra:
 - Backend ve swagger: http://localhost:5080/swagger
 - PostgreSQL: localhost:5432 database ismi: Raytrace1, user: admin, password: admin
 
-İlk açılışta EF Core migration'ları otomatik uygulanır ve iki hazır kullanıcı doğrudan veritabanına eklenir (dokümanda belirtilmediği ve hızlı ilerlemek için ayrı bir kayıt/register akışı eklenmedi):
+İlk açılışta EF Core migration'ları otomatik uygulanır ve iki hazır kullanıcı veritabanına eklenir seeder yardımı ile (dokümanda belirtilmediği ve hızlı ilerlemek için ayrı bir kayıt/register akışı eklenmedi):
 - Admin: admin / admin123
 - Sıradan kullanıcı: user / user123
 
@@ -64,7 +64,7 @@ Proje Clean Architecture yaklaşımıyla 4 ana katman ve 1 test projesine ayrıl
 - **HTTP İstekleri:** `RayTraceDbContext`, `AddDbContext` ile **Scoped** olarak kayıtlıdır; her HTTP isteği kendi context örneğini kullanır. Okuma sorgularında (`DefectReadRepository`, `TelemetryReadRepository`) gereksiz takip maliyetini önlemek için `AsNoTracking()` kullanılır.
 - **Arka Plan Servisi (`TelemetryBatchWriterWorker`):** Uygulama boyunca yaşayan bir `BackgroundService` olduğu için `DbContext` doğrudan enjekte edilmez. Her flush döngüsünde `IServiceScopeFactory.CreateScope()` ile yeni bir scope açılır.
 - **SignalR Hub'ları (`GpsHub`, `TelemetryHub`):** Ham telemetri kayıtları doğrudan DB'ye yazılmak yerine `ITelemetryQueue` (singleton) üzerinden kuyruğa bırakılır. `TelemetryHub` içinde kusur tespiti yapıldığında DB erişimi için `IServiceScopeFactory` (singleton) ile kısa ömürlü scope oluşturulur.
-- **Transaction:** Projede transaction kullanımı yoktur.
+- **Transaction:** Projede explicit transaction kullanımı yoktur.
 
 ## Kusur Tespiti ve Varsayımlar
 
@@ -80,13 +80,13 @@ Proje Clean Architecture yaklaşımıyla 4 ana katman ve 1 test projesine ayrıl
 - Gözlemlenebilirlik: Serilog ve OpenTelemetry.
 - CI: GitHub Actions `.github/workflows/docker-image.yml` ile her push ve PR'da birim testlerin çalıştırılması ve Docker imajlarının derlenmesi.
 
-## Tamamlanamayan Kısımlar ve Bilinen Eksikler
+## Tamamlanamayan Kısımlar
 
 - **GPS Yokken Konum Tahmini:** GPS sinyali kesildiğinde konum tahmini (`estimate`) ve hata payı (`uncertaintyM`) hesabı yapılmamaktadır; tren konumu yalnızca geçerli GPS verisi geldikçe güncellenir.
-- **Test Kapsamı:** `LoginRequestValidator` ve `RayTrace.Application` içindeki Query Handler'lar (`GetDefectsQuery`, `GetLatestGpsQuery`, `GetLatestRailQuery`, `GetTrainStatusQuery`) arayüzlere bağımlı olduğu için DB ve ağ bağlantısı olmadan test edilebilir durumdadır (`RayTrace.UnitTests` mevcut). Ancak asıl iş kuralları olan kusur tespit/kümeleme/confidence mantığı (`TelemetryHub`), hat eşleştirme (`RailLine`) ve giriş akışı (`AuthController`) şu an `RayTrace.Api` katmanında ve kısmen `RayTraceDbContext`/SignalR ile iç içe olduğundan doğrudan birim test edilememektedir.
+- **Test Kapsamı:** Şu an yalnızca `LoginRequestValidator` için birim test yazılmıştır; diğer sorgular ve API katmanındaki iş kuralları için test kapsamı eksiktir.
 - **Kusur Tespiti İyileştirmeleri:** Kusur tespiti projenin son aşamasında eklendiği için hız bazlı dinamik eşik uyarlaması, aynı geçişte art arda gelen darbeleri tek geçiş sayma ve cihaz saat farkı telafisi henüz eklenmemiştir.
 - **Katman Sınırı:** Yukarıda belirtildiği gibi bazı yazma işlemleri (`AuthController`, `TelemetryHub`, `TelemetryBatchWriterWorker`) Application katmanı üzerinden değil doğrudan `RayTraceDbContext` ile yapılmaktadır.
 
 ## Geliştirme Notu
 
-Frontend bilgim sınırlı olduğu için harita kullanımı, ray hattının çizimi ve marker yönetimi gibi konularda hangi kütüphaneyi nasıl kullanabileceğimi anlamak adına yapay zekaya sorular sorarak fikir aldım. Benzer şekilde backend tarafında ray kusuru tespiti için titreşim sensörü verilerinin (`rms`, `max_micro_rms`, `peak_raw`) nasıl yorumlanacağı konusunda da kavramsal olarak danıştım. Ayrıca gelen telemetri verilerini `System.Threading.Channels` ve `BackgroundService` üzerinden parça parça (chunk/batch) veritabanına yazma yaklaşımını bu projede ilk defa uyguladım; daha önce çalıştığım banka ve e-ticaret altyapılarında bu kadar hızlı sürekli veri gelmediği ve bu yönde bir sorunla karşılaşmadığım için bu yöntemi bilmiyordum, bu kısımda da yapay zekadan destek aldım.
+Frontend bilgim sınırlı olduğu için harita kullanımı, ray hattının çizimi ve marker yönetimi gibi konularda hangi kütüphaneyi nasıl kullanabileceğimi anlamak adına yapay zekadan fikir aldım. Benzer şekilde backend tarafında ray kusuru tespiti için titreşim sensörü verilerinin (`rms`, `max_micro_rms`, `peak_raw`) nasıl yorumlanacağı konusunda da danıştım.
