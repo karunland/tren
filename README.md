@@ -13,7 +13,7 @@ docker-compose up --build
 Servisler başladıktan sonra:
 - Web Arayüzü: http://localhost:5173
 - Backend ve swagger: http://localhost:5080/swagger
-- PostgreSQL: localhost:5432 database ismi: Raytrace, user: admin, password: admin
+- PostgreSQL: localhost:5432 database ismi: Raytrace1, user: admin, password: admin
 
 İlk açılışta EF Core migration'ları otomatik uygulanır ve iki hazır kullanıcı doğrudan veritabanına eklenir (dokümanda belirtilmediği ve hızlı ilerlemek için ayrı bir kayıt/register akışı eklenmedi):
 - Yönetici: admin / admin123
