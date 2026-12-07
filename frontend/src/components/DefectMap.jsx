@@ -37,7 +37,7 @@ export default function DefectMap({ defect }) {
     const map = mapRef.current;
     if (!map || !defect) return;
 
-    const label = `#${defect.id} — ${(defect.chainageM / 1000).toFixed(2)} km (Geçiş: ${defect.passCount})`;
+    const label = `#${defect.id} — ${(defect.chainageM / 1000).toFixed(2)} km Geçiş: ${defect.passCount}`;
 
     if (!markerRef.current) {
       markerRef.current = L.circleMarker([defect.lat, defect.lon], {
