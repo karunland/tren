@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { getSavedAuth, logout, setUnauthorizedHandler } from "./api";
+import { useState } from "react";
+import { getSavedAuth, logout } from "./api";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 
@@ -8,12 +8,6 @@ export default function App() {
     const saved = getSavedAuth();
     return saved ? { username: saved.username, role: saved.role } : null;
   });
-
-  useEffect(() => {
-    setUnauthorizedHandler(() => {
-      setAuth(null);
-    });
-  }, []);
 
   function handleLogout() {
     logout();

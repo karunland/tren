@@ -36,7 +36,6 @@ public class TelemetryHub(
 
         var payload = message.Payload;
         var r = payload.RailRecord;
-        var ts = DateTimeOffset.Parse(payload.Ts);
 
         await telemetryQueue.EnqueueRailAsync(new RailTelemetry
         {
@@ -44,7 +43,7 @@ public class TelemetryHub(
             UnitId = message.UnitId,
             MsgId = message.MsgId,
             CanId = payload.CanId,
-            Ts = ts,
+            Ts = payload.Ts,
             SessionId = r.SessionId,
             Sequence = r.Sequence,
             FirstSampleIndex = r.FirstSampleIndex,
@@ -73,7 +72,7 @@ public class TelemetryHub(
             r.PeakRawZ,
         });
 
-        await DetectAndSaveDefectAsync(ts, r);
+        await DetectAndSaveDefectAsync(payload.Ts, r);
     }
 
     private async Task DetectAndSaveDefectAsync(DateTimeOffset recordTs, RailRecord r)

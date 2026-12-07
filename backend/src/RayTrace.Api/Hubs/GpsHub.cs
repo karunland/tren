@@ -31,12 +31,11 @@ public class GpsHub(
         }
 
         var payload = message.Payload;
-        var ts = DateTimeOffset.Parse(payload.Ts);
         var match = railLine.Match(payload.Lat, payload.Lon, payload.Route);
         var flags = $"{(match.InTunnel ? " [TÜNEL]" : "")} {(match.IsOutlier ? " [OUTLIER]" : "")}";
 
         trainState.UpdateFromGps(
-            ts,
+            payload.Ts,
             match.ChainageM,
             payload.Lat,
             payload.Lon,
@@ -47,7 +46,7 @@ public class GpsHub(
         {
             RouterId = message.RouterId,
             MsgId = message.MsgId,
-            Ts = ts,
+            Ts = payload.Ts,
             Lat = payload.Lat,
             Lon = payload.Lon,
             Route = payload.Route,
