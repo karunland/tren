@@ -29,7 +29,7 @@ Servisler başladıktan sonra:
 
 Swagger arayüzü (http://localhost:5080/swagger) üzerinden /api/auth/login ile alınan JWT token'ı **Authorize (Bearer)** alanına girerek tüm korumalı uç noktalar doğrudan test edilebilir.
 
-Simülatör, yerel geliştirmede tek seferde ayağa kaldırıp hızlı test edebilmek için repo içinde tutulmuştur; ancak `docker-compose.yml` dosyasında şu an yorum satırındadır. Dışarıdaki simülatör doğrudan `http://localhost:5080` adresine bağlanabilir.
+Simülatör, yerel geliştirmede tek seferde ayağa kaldırıp hızlı test edebilmek için repo içinde tutulmuştur, ancak `docker-compose.yml` dosyasında şu an yorum satırındadır. Dışarıdaki simülatör doğrudan `http://localhost:5080` adresine bağlanabilir.
 
 ```bash
 dotnet run --project simulator/src/DsRailSim -- http://localhost:5080 --hiz 10
@@ -61,7 +61,7 @@ Proje Clean Architecture yaklaşımıyla 4 ana katman ve 1 test projesine ayrıl
 
 ## Veri Erişimi ve Yaşam Döngüsü
 
-- **HTTP İstekleri:** `RayTraceDbContext`, `AddDbContext` ile **Scoped** olarak kayıtlıdır; her HTTP isteği kendi context örneğini kullanır. Okuma sorgularında (`DefectReadRepository`, `TelemetryReadRepository`) gereksiz takip maliyetini önlemek için `AsNoTracking()` kullanılır.
+- **HTTP İstekleri:** `RayTraceDbContext`, `AddDbContext` ile **Scoped** olarak kayıtlıdır, her HTTP isteği kendi context örneğini kullanır. Okuma sorgularında (`DefectReadRepository`, `TelemetryReadRepository`) gereksiz takip maliyetini önlemek için `AsNoTracking()` kullanılır.
 - **Arka Plan Servisi (`TelemetryBatchWriterWorker`):** Uygulama boyunca yaşayan bir `BackgroundService` olduğu için `DbContext` doğrudan enjekte edilmez. Her flush döngüsünde `IServiceScopeFactory.CreateScope()` ile yeni bir scope açılır.
 - **SignalR Hub'ları (`GpsHub`, `TelemetryHub`):** Ham telemetri kayıtları doğrudan DB'ye yazılmak yerine `ITelemetryQueue` (singleton) üzerinden kuyruğa bırakılır. `TelemetryHub` içinde kusur tespiti yapıldığında DB erişimi için `IServiceScopeFactory` (singleton) ile kısa ömürlü scope oluşturulur.
 - **Transaction:** Projede explicit transaction kullanımı yoktur.
@@ -82,8 +82,8 @@ Proje Clean Architecture yaklaşımıyla 4 ana katman ve 1 test projesine ayrıl
 
 ## Tamamlanamayan Kısımlar
 
-- **GPS Yokken Konum Tahmini:** GPS sinyali kesildiğinde konum tahmini (`estimate`) ve hata payı (`uncertaintyM`) hesabı yapılmamaktadır; tren konumu yalnızca geçerli GPS verisi geldikçe güncellenir.
-- **Test Kapsamı:** Şu an yalnızca `LoginRequestValidator` için birim test yazılmıştır; diğer sorgular ve API katmanındaki iş kuralları için test kapsamı eksiktir.
+- **GPS Yokken Konum Tahmini:** GPS sinyali kesildiğinde konum tahmini (`estimate`) ve hata payı (`uncertaintyM`) hesabı yapılmamaktadır, tren konumu yalnızca geçerli GPS verisi geldikçe güncellenir.
+- **Test Kapsamı:** Şu an yalnızca `LoginRequestValidator` için birim test yazılmıştır diğer sorgular ve API katmanındaki iş kuralları için test kapsamı eksiktir.
 - **Kusur Tespiti İyileştirmeleri:** Kusur tespiti projenin son aşamasında eklendiği için hız bazlı dinamik eşik uyarlaması, aynı geçişte art arda gelen darbeleri tek geçiş sayma ve cihaz saat farkı telafisi henüz eklenmemiştir.
 - **Katman Sınırı:** Yukarıda belirtildiği gibi bazı yazma işlemleri (`AuthController`, `TelemetryHub`, `TelemetryBatchWriterWorker`) Application katmanı üzerinden değil doğrudan `RayTraceDbContext` ile yapılmaktadır.
 
