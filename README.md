@@ -1,6 +1,14 @@
 # RayTrace — Ray İzleme Sistemi
 
 Bu projede Marmarayda çalışan bir trenden gelen GPS ve titreşim sensörü verilerini toplayan, saklayan, canlı takip eden ve titreşim verilerinden ray kusurlarını tespit edilmeye çalışılmıştır.
+## Teknolojiler
+
+- **.NET 11, ASP.NET Core Web API & SignalR:**
+- **PostgreSQL & EF Core (Npgsql):** 
+- **MediatR & FluentValidation:** 
+- **React, Vite, Leaflet & Tailwind CSS (JavaScript):**
+- **xUnit:**
+- **Serilog & OpenTelemetry:**
 
 ![Uygulama Ekran Görüntüsü](.github/SCR-20261207-hahe.jpeg)
 
@@ -16,18 +24,16 @@ Servisler başladıktan sonra:
 - PostgreSQL: localhost:5432 database ismi: Raytrace1, user: admin, password: admin
 
 İlk açılışta EF Core migration'ları otomatik uygulanır ve iki hazır kullanıcı doğrudan veritabanına eklenir (dokümanda belirtilmediği ve hızlı ilerlemek için ayrı bir kayıt/register akışı eklenmedi):
-- Yönetici: admin / admin123
-- İzleyici: user / user123
+- Admin: admin / admin123
+- Sıradan kullanıcı: user / user123
 
 Swagger arayüzü (http://localhost:5080/swagger) üzerinden /api/auth/login ile alınan JWT token'ı **Authorize (Bearer)** alanına girerek tüm korumalı uç noktalar doğrudan test edilebilir.
 
-Simülatör, yerel geliştirmede tek seferde ayağa kaldırıp hızlı test edebilmek için repo içinde tutulmuştur; ancak `docker-compose.yml` dosyasında şu an yorum satırındadır. Dışarıdaki herhangi bir simülatör örneği doğrudan `http://localhost:5080` adresine bağlanabilir:
+Simülatör, yerel geliştirmede tek seferde ayağa kaldırıp hızlı test edebilmek için repo içinde tutulmuştur; ancak `docker-compose.yml` dosyasında şu an yorum satırındadır. Dışarıdaki simülatör doğrudan `http://localhost:5080` adresine bağlanabilir.
 
 ```bash
 dotnet run --project simulator/src/DsRailSim -- http://localhost:5080 --hiz 10
 ```
-
-İstenirse `docker-compose.yml` içindeki `simulator` servisinin yorum satırları açılarak simülatör de Compose ile birlikte başlatılabilir.
 
 ## Sistem Diyagramı
 
@@ -35,24 +41,16 @@ dotnet run --project simulator/src/DsRailSim -- http://localhost:5080 --hiz 10
 
 ## Mimari ve Katmanlar
 
-Proje Clean Architecture yaklaşımıyla 4 ana katman ve 1 test projesine ayrılmıştır:
+Proje Clean Architecture yaklaşımıyla 4 ana katman ve 1 test projesine ayrıldı:
 
-- **RayTrace.Domain:** Varlıklar (`GpsRecords`, `RailTelemetry`, `Defect`, `DefectMeasurement`, `User`). Hiçbir katmana veya dış pakete bağımlı değildir.
-- **RayTrace.Application:** Query'ler (`GetTrainStatusQuery`, `GetDefectsQuery`, `GetLatestGpsQuery`, `GetLatestRailQuery`), DTO'lar, arayüzler (`IDefectReadRepository`, `ITelemetryReadRepository`, `ITrainStateStore`, `ITelemetryQueue`) ve doğrulayıcılar (`LoginRequestValidator`). Yalnızca `RayTrace.Domain`'e bağımlıdır.
+- **RayTrace.Domain:** Domain katmanı diğer katmanlara veya dış pakete bağımlı değildir.
+- **RayTrace.Application:** Query'ler (`GetTrainStatusQuery`, `GetDefectsQuery`, `GetLatestGpsQuery`, `GetLatestRailQuery`), DTO'lar ve arayüzler (`IDefectReadRepository`, `ITelemetryReadRepository`, `ITrainStateStore`, `ITelemetryQueue`). Sadece `RayTrace.Domain`'e bağımlıdır.
 - **RayTrace.Infrastructure:** `RayTraceDbContext`, migration'lar, read repository'ler, bellek içi tren durumu (`InMemoryTrainStateStore`) ve `TelemetryQueue`. `Application` ve `Domain`'e bağımlıdır.
-- **RayTrace.Api:** Composition root; REST controller/endpoint'leri, SignalR hub'ları (`GpsHub`, `TelemetryHub`, `DashboardHub`), `TelemetryBatchWriterWorker`, `RailLine` hat eşleştirme yardımcısı ve observability ayarları.
+- **RayTrace.Api:** Endpointler, SignalR hub'ları ve `TelemetryBatchWriterWorker` hat eşleştirme ve observability ayarları bu katmanda tutulmuştur.
 - **RayTrace.UnitTests:** xUnit tabanlı birim test projesi.
 
 **Not:** Proje referans yönü Clean Architecture kuralına uygundur. Ancak iyileştirme alanı olarak `RayTrace.Api` içindeki bazı sınıflar (`AuthController`, `TelemetryHub`, `TelemetryBatchWriterWorker`) yazma işlemlerinde Application katmanını atlayıp doğrudan `RayTraceDbContext`'e erişmektedir.
 
-## Teknoloji Seçimleri
-
-- **.NET 11, ASP.NET Core Web API & SignalR:**
-- **PostgreSQL & EF Core (Npgsql):** 
-- **MediatR & FluentValidation:** 
-- **React, Vite, Leaflet & Tailwind CSS (JavaScript):**
-- **xUnit:**
-- **Serilog & OpenTelemetry:**
 
 ## Tasarım Desenleri
 
@@ -64,7 +62,7 @@ Proje Clean Architecture yaklaşımıyla 4 ana katman ve 1 test projesine ayrıl
 ## Veri Erişimi ve Yaşam Döngüsü
 
 - **HTTP İstekleri:** `RayTraceDbContext`, `AddDbContext` ile **Scoped** olarak kayıtlıdır; her HTTP isteği kendi context örneğini kullanır. Okuma sorgularında (`DefectReadRepository`, `TelemetryReadRepository`) gereksiz takip maliyetini önlemek için `AsNoTracking()` kullanılır.
-- **Arka Plan Servisi (`TelemetryBatchWriterWorker`):** Uygulama boyunca yaşayan bir `BackgroundService` olduğu için `DbContext` doğrudan enjekte edilmez. Her flush döngüsünde `IServiceScopeFactory.CreateScope()` ile yeni bir scope açılmıştır.
+- **Arka Plan Servisi (`TelemetryBatchWriterWorker`):** Uygulama boyunca yaşayan bir `BackgroundService` olduğu için `DbContext` doğrudan enjekte edilmez. Her flush döngüsünde `IServiceScopeFactory.CreateScope()` ile yeni bir scope açılır.
 - **SignalR Hub'ları (`GpsHub`, `TelemetryHub`):** Ham telemetri kayıtları doğrudan DB'ye yazılmak yerine `ITelemetryQueue` (singleton) üzerinden kuyruğa bırakılır. `TelemetryHub` içinde kusur tespiti yapıldığında DB erişimi için `IServiceScopeFactory` (singleton) ile kısa ömürlü scope oluşturulur.
 - **Transaction:** Projede transaction kullanımı yoktur.
 

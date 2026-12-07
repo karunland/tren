@@ -21,6 +21,6 @@ public class AuthValidationTests
         var request = new LoginRequest("", "");
         var result = _validator.Validate(request);
         Assert.False(result.IsValid);
-        Assert.Equal(result.Errors);
+        Assert.NotEmpty(result.Errors);
     }
 }
