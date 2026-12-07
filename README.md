@@ -10,7 +10,7 @@ Bu projede Marmarayda çalışan bir trenden gelen GPS ve titreşim sensörü ve
 - **xUnit**
 - **Serilog & OpenTelemetry**
 
-![Uygulama Ekran Görüntüsü](.github/SCR-20261207-hahe.jpeg)
+![Uygulama Ekran Görüntüsü](.github/SCR-20261207-izhs.jpeg)
 
 ## Çalıştırma
 
